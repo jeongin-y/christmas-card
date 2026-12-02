@@ -220,7 +220,7 @@ footer{border-top:4px dashed #2b2b2b33}
         <p id="linkMsg"></p>
         <p class="short" id="short" hidden></p>
         <textarea id="code" readonly aria-label="카드 링크" hidden></textarea>
-        <div class="row" style="margin-top:10px"><button class="btn gold" id="copy">카드 링크 복사</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn gold" id="copy">카드 링크 복사</button><button class="btn ghost" id="share" hidden>카톡으로 공유</button></div>
       </div>
     </div>
   </section>
@@ -559,22 +559,28 @@ async function shortCode(data){
 }
 let busy=false;
 const HOME='https://jeongin-y.github.io/christmas-card/';
+function copyLink(){
+  const ta=$('#code'),t=ta.value;if(!t)return;
+  ta.hidden=false;ta.removeAttribute('readonly');ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(e){}
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  ta.setAttribute('readonly','');
+  if(ok){toast('카드 링크를 복사했어요! 카톡에 붙여 넣으세요');return}
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('카드 링크를 복사했어요! 카톡에 붙여 넣으세요'),()=>toast('링크 칸을 길게 눌러 전체 선택 후 복사해 주세요'));
+  else toast('링크 칸을 길게 눌러 전체 선택 후 복사해 주세요');
+}
 $('#mkLink').addEventListener('click',async()=>{
   if(busy)return;busy=true;const btn=$('#mkLink');btn.textContent='링크 만드는 중…';
-  const data=pack(S);const c=null;
-  own='card-'+(c||await enc(data));try{location.hash=own}catch(e){}
-  const solo=!window.claude&&/^https?:/.test(location.protocol);
-  const link=(solo&&/github\.io$/.test(location.hostname)?location.origin+location.pathname:HOME)+'#'+own;
-  $('#code').value=link;$('#code').hidden=false;
-  $('#short').textContent=c||'';$('#short').hidden=!c;
-  $('#linkMsg').innerHTML=c?'<b>카드 링크가 나왔어요!</b> 아래 버튼으로 링크를 복사해서 카톡으로 보내 주세요. 받는 사람이 링크를 누르면 봉투가 바로 도착해요. 코드로 열고 싶으면 위 6글자를 알려 줘도 돼요.':'<b>카드 링크가 나왔어요!</b> 아래 버튼으로 링크를 복사해서 카톡으로 보내 주세요. 받는 사람이 링크를 누르면 봉투가 바로 도착해요.';
+  own='card-'+await enc(pack(S));try{location.hash=own}catch(e){}
+  const solo=!window.claude&&/github\.io$/.test(location.hostname);
+  const link=(solo?location.origin+location.pathname:HOME)+'#'+own;
+  $('#code').value=link;$('#code').hidden=false;$('#short').hidden=true;
+  $('#share').hidden=!(solo&&navigator.share);
+  $('#linkMsg').innerHTML='<b>카드 링크가 나왔어요!</b> 아래 <b>카드 링크 복사</b>를 눌러 카톡에 붙여 넣어 주세요. 받는 사람이 링크를 누르면 봉투가 바로 도착해요.';
   $('#linkBox').hidden=false;btn.textContent='카드 링크 만들기';busy=false;
-  try{await navigator.clipboard.writeText(link);toast('카드 링크를 복사했어요! 카톡에 붙여 넣으세요')}catch(e){toast('카드 링크가 나왔어요')}
+  $('#linkBox').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 });
-$('#copy').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText($('#code').value);toast('카드 링크를 복사했어요! 카톡에 붙여 넣으세요')}
-  catch(e){$('#code').focus();$('#code').select();toast('링크를 길게 눌러 직접 복사해 주세요')}
-});
+$('#copy').addEventListener('click',copyLink);
+$('#share').addEventListener('click',async()=>{try{await navigator.share({title:'메링 크리스마스',text:'크리스마스 카드가 도착했어요 💌',url:$('#code').value})}catch(e){}});
 
 /* receive */
 let got=null;
@@ -608,7 +614,7 @@ async function tryOpen(raw){
   try{openRecv(await dec(m[1]))}catch(e){toast('카드를 열 수 없어요. 코드가 잘렸는지 확인해 주세요')}
 }
 $('#findForm').addEventListener('submit',e=>{e.preventDefault();tryOpen($('#findIn').value)});
-const fromHash=()=>{const h=location.hash.slice(1);if(h.startsWith('card-')&&h!==own)tryOpen(h)};
+const fromHash=()=>{const h=location.hash.slice(1);if(h&&h!==own&&(h.startsWith('card-')||/^[uz][a-z2-7]{20,}$/.test(h)))tryOpen(h)};
 addEventListener('hashchange',fromHash);
 
 /* png */
