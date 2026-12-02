@@ -230,11 +230,13 @@ footer{border-top:4px dashed #2b2b2b33}
 
 
 <section class="recv" id="recv" hidden aria-live="polite">
+  <div style="text-align:left;max-width:760px;margin:0 auto 14px"><button class="btn ghost" id="rBackTop" hidden style="font-size:20px;min-height:44px;padding:2px 16px">← 이전 화면</button></div>
   <h2 id="rTitle"></h2>
   <p class="lead" id="rSub">봉투를 눌러 열어 보세요</p>
   <button class="env" id="env" aria-label="봉투 열기"><span class="flap"></span><span class="seal"><svg width="64" height="60" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="stamp" id="envStamp"></span><span class="envto" id="envTo"></span></button>
   <div id="rCard" hidden></div>
   <div class="row" id="rActs" hidden style="justify-content:center">
+    <button class="btn ghost" id="rBack" hidden>← 이전 화면으로</button>
     <button class="btn gold" id="rFlip">카드 뒤집기</button>
     <button class="btn ghost" id="rSave">이미지로 저장</button>
     <button class="btn" id="rClose">나도 카드 만들기</button>
@@ -580,8 +582,8 @@ $('#share').addEventListener('click',async()=>{try{await navigator.share({title:
 
 /* receive */
 let got=null;
-function openRecv(d){
-  got=d;$('#recv').hidden=false;document.body.classList.add('lock');
+function openRecv(d,pv){
+  got=d;$('#rBack').hidden=!pv;$('#rBackTop').hidden=!pv;$('#rClose').hidden=!!pv;$('#recv').hidden=false;document.body.classList.add('lock');
   $('#rTitle').textContent=d.t?`${d.t}에게 크리스마스 카드가 도착했어요`:'크리스마스 카드가 도착했어요';
   $('#rSub').textContent='봉투를 눌러 열어 보세요';
   $('#envTo').textContent='To. '+(d.t||'너');
@@ -598,7 +600,10 @@ $('#rClose').addEventListener('click',()=>{$('#recv').hidden=true;document.body.
   for(const[id,k]of[['to','t'],['msg','m'],['from','f']])$('#'+id).value='';
   $('#cnt').textContent='0 / 200';$$('.base button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base==='tree'));
   papers();stamps();palette();save();show('make')});
-$('#preview').addEventListener('click',()=>openRecv(unpack(pack(S))));
+$('#preview').addEventListener('click',()=>openRecv(unpack(pack(S)),true));
+const backFromPreview=()=>{$('#recv').hidden=true;document.body.classList.remove('lock');$('#preview').focus()};
+$('#rBackTop').addEventListener('click',backFromPreview);
+$('#rBack').addEventListener('click',()=>{$('#recv').hidden=true;document.body.classList.remove('lock');$('#preview').focus()});
 async function tryOpen(raw){
   const v=String(raw).trim().toLowerCase().replace(/\s/g,'');
   const sm=v.match(/^(?:.*card-)?([a-z0-9]{6})$/);
