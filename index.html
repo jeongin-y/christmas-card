@@ -264,6 +264,7 @@ const qpt=(w,y,t)=>{const x0=-w,y0=y-24,cx=0,cy=y+18,x1=w,y1=y-24;return[(1-t)**
 const sPath=(w,y)=>`M${-w} ${y-24}Q0 ${y+18} ${w} ${y-24}`;
 const garland=f=>STRINGS.map(([w,y])=>f(w,y)).join('');
 const BULB=['#ef4b4b','#ffcc33','#4b8bf5','#ff8fb1','#7ae582'];
+const quad=(c,tail,head,belly,spots='')=>`${tail}<rect x="18" y="16" width="11" height="28" rx="5" fill="${c}" ${OL}/><rect x="-22" y="16" width="11" height="28" rx="5" fill="${c}" ${OL}/><ellipse cx="4" cy="12" rx="38" ry="21" fill="${c}" ${OL}/>${belly?`<ellipse cx="2" cy="20" rx="22" ry="9" fill="${belly}"/>`:''}${spots}<rect x="4" y="18" width="11" height="28" rx="5" fill="${c}" ${OL}/><rect x="-34" y="18" width="11" height="28" rx="5" fill="${c}" ${OL}/>${head}`;
 const STK={
  santa:{n:'산타 모자',x:180,y:92,g:'<path d="M-46 8C-40-34-4-60 44-46C30-36 24-14 34 8Z" fill="#d62839"/><rect x="-54" y="2" width="108" height="22" rx="11" fill="#fff"/><circle cx="46" cy="-46" r="12" fill="#fff"/>'},
  beanie:{n:'방울 비니',x:180,y:94,g:'<path d="M-48 12C-48-46 48-46 48 12Z" fill="#3a86ff"/><path d="M-30-20v26M-10-30v36M10-30v36M30-20v26" stroke="#2667cc" stroke-width="5" stroke-linecap="round"/><rect x="-54" y="4" width="108" height="20" rx="10" fill="#ffbe0b"/><circle cy="-42" r="12" fill="#ffbe0b"/>'},
@@ -312,12 +313,12 @@ const STK={
  bell:{n:'종',g:`<path d="M-8-30q8-10 16 0" stroke="#ef4b4b" stroke-width="5" fill="none"/><path d="M-22 14C-22-8-14-26 0-26S22-8 22 14Z" fill="#ffcc33" ${OL}/><rect x="-26" y="11" width="52" height="9" rx="4" fill="#ffcc33" ${OL}/><circle cy="25" r="6" fill="#d4a62a" ${OL}/>`},
  /* pictures */
  penguin:{n:'펭귄',g:`<ellipse cx="-14" cy="30" rx="9" ry="5" fill="#ff9f1c" ${OL}/><ellipse cx="14" cy="30" rx="9" ry="5" fill="#ff9f1c" ${OL}/><ellipse rx="28" ry="32" fill="${K}"/><ellipse cy="6" rx="19" ry="23" fill="#fff"/><ellipse cy="-10" rx="20" ry="14" fill="#fff"/><circle cx="-8" cy="-10" r="3.5" fill="${K}"/><circle cx="8" cy="-10" r="3.5" fill="${K}"/><path d="M-6-3H6L0 5Z" fill="#ff9f1c"/><circle cx="-14" cy="-2" r="4" fill="#ffb3c6"/><circle cx="14" cy="-2" r="4" fill="#ffb3c6"/>`},
- bear:{n:'곰돌이',g:`<circle cx="-22" cy="-22" r="11" fill="#b07a4a" ${OL}/><circle cx="22" cy="-22" r="11" fill="#b07a4a" ${OL}/><circle r="30" fill="#b07a4a" ${OL}/><ellipse cy="10" rx="14" ry="10" fill="#f1d3b3"/><ellipse cy="5" rx="5" ry="3.5" fill="${K}"/><circle cx="-11" cy="-6" r="3.5" fill="${K}"/><circle cx="11" cy="-6" r="3.5" fill="${K}"/><path d="M-4 13Q0 17 4 13" stroke="${K}" stroke-width="2" fill="none"/><circle cx="-20" cy="6" r="4.5" fill="#ff9fb5"/><circle cx="20" cy="6" r="4.5" fill="#ff9fb5"/>`},
- kitty:{n:'고양이',g:`<path d="M-28-6L-24-36-6-24ZM28-6L24-36 6-24Z" fill="#f4a261" ${OL}/><ellipse rx="30" ry="26" fill="#f4a261" ${OL}/><path d="M-6-25L0-14 6-25" stroke="#d9773a" stroke-width="3" fill="none"/><circle cx="-11" cy="-2" r="3.5" fill="${K}"/><circle cx="11" cy="-2" r="3.5" fill="${K}"/><path d="M-6 8Q-3 12 0 8Q3 12 6 8" stroke="${K}" stroke-width="2" fill="none"/><path d="M-16 6H-34M-16 11L-32 16M16 6H34M16 11L32 16" stroke="${K}" stroke-width="1.6"/>`},
- puppy:{n:'강아지',g:`<circle r="28" fill="#fff" ${OL}/><ellipse cx="-27" cy="2" rx="9" ry="18" fill="#a5714a" ${OL} transform="rotate(15 -27 2)"/><ellipse cx="27" cy="2" rx="9" ry="18" fill="#a5714a" ${OL} transform="rotate(-15 27 2)"/><ellipse cx="9" cy="-10" rx="8" ry="7" fill="#e9c9a8"/><circle cx="-10" cy="-4" r="3.5" fill="${K}"/><circle cx="10" cy="-4" r="3.5" fill="${K}"/><ellipse cy="7" rx="5" ry="3.5" fill="${K}"/><path d="M-5 13Q0 18 5 13" stroke="${K}" stroke-width="2" fill="none"/><path d="M-3 16q3 7 6 0" fill="#ff6b8b"/>`},
- deer:{n:'루돌프',g:`<path d="M-14-22C-18-36-30-40-36-50M-24-36L-36-32M14-22C18-36 30-40 36-50M24-36L36-32" stroke="#8d5524" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse rx="26" ry="30" fill="#a66a3a" ${OL}/><ellipse cy="14" rx="16" ry="12" fill="#d9a77a"/><circle cx="-10" cy="-6" r="3.5" fill="${K}"/><circle cx="10" cy="-6" r="3.5" fill="${K}"/><circle cy="8" r="7" fill="#ef4b4b" ${OL}/><path d="M-5 20Q0 24 5 20" stroke="${K}" stroke-width="2" fill="none"/>`},
- santaface:{n:'산타',g:`<path d="M-26-10C-30 30 30 30 26-10C30 40-30 40-26-10Z" fill="#fff" ${OL}/><circle r="22" fill="#ffd7ba" ${OL}/><path d="M-26 6C-30 34 30 34 26 6C16 20-16 20-26 6Z" fill="#fff" ${OL}/><path d="M-26-10C-20-44 22-44 30-30L34-22 26-10Z" fill="#ef4b4b" ${OL}/><rect x="-28" y="-16" width="56" height="10" rx="5" fill="#fff" ${OL}/><circle cx="36" cy="-24" r="7" fill="#fff" ${OL}/><circle cx="-8" cy="-1" r="3" fill="${K}"/><circle cx="8" cy="-1" r="3" fill="${K}"/><circle cy="6" r="4" fill="#ff9f8a"/>`},
- bunny:{n:'토끼',g:`<ellipse cx="-11" cy="-34" rx="8" ry="22" fill="#fff" ${OL}/><ellipse cx="11" cy="-34" rx="8" ry="22" fill="#fff" ${OL}/><ellipse cx="-11" cy="-34" rx="3.5" ry="14" fill="#ffb3c6"/><ellipse cx="11" cy="-34" rx="3.5" ry="14" fill="#ffb3c6"/><ellipse rx="28" ry="24" fill="#fff" ${OL}/><circle cx="-10" cy="-2" r="3.5" fill="${K}"/><circle cx="10" cy="-2" r="3.5" fill="${K}"/><path d="M-4 7Q0 11 4 7" stroke="${K}" stroke-width="2" fill="none"/><circle cx="-18" cy="7" r="4.5" fill="#ffb3c6"/><circle cx="18" cy="7" r="4.5" fill="#ffb3c6"/>`},
+ bear:{n:'곰돌이',g:quad('#b07a4a',`<circle cx="44" cy="0" r="7" fill="#b07a4a" ${OL}/>`,`<circle cx="-44" cy="-28" r="7.5" fill="#b07a4a" ${OL}/><circle cx="-16" cy="-28" r="7.5" fill="#b07a4a" ${OL}/><circle cx="-30" cy="-12" r="19" fill="#b07a4a" ${OL}/><ellipse cx="-30" cy="-3" rx="9" ry="7" fill="#f1d3b3"/><ellipse cx="-30" cy="-6" rx="3.5" ry="2.5" fill="${K}"/><circle cx="-37" cy="-15" r="2.6" fill="${K}"/><circle cx="-23" cy="-15" r="2.6" fill="${K}"/><circle cx="-43" cy="-6" r="3.5" fill="#ff9fb5"/><circle cx="-17" cy="-6" r="3.5" fill="#ff9fb5"/><path d="M-46 4Q-30 12-14 4" stroke="#ef4b4b" stroke-width="6" fill="none" stroke-linecap="round"/>`)},
+ kitty:{n:'고양이',g:quad('#f4a261',`<path d="M36 6C58 0 58-26 46-32" fill="none" stroke="${K}" stroke-width="11" stroke-linecap="round"/><path d="M36 6C58 0 58-26 46-32" fill="none" stroke="#f4a261" stroke-width="6" stroke-linecap="round"/>`,`<path d="M-46-14L-46-36-34-26ZM-14-14L-14-36-26-26Z" fill="#f4a261" ${OL}/><ellipse cx="-30" cy="-12" rx="19" ry="17" fill="#f4a261" ${OL}/><path d="M-34-28L-30-20-26-28" stroke="#d9773a" stroke-width="2.5" fill="none"/><circle cx="-36" cy="-13" r="2.6" fill="${K}"/><circle cx="-24" cy="-13" r="2.6" fill="${K}"/><ellipse cx="-30" cy="-6" rx="2.5" ry="1.8" fill="#ff8fab"/><path d="M-34-2Q-32 1-30-2Q-28 1-26-2" stroke="${K}" stroke-width="1.6" fill="none"/><path d="M-40-5H-54M-40-1L-52 3M-20-5H-6M-20-1L-8 3" stroke="${K}" stroke-width="1.3"/>`,'#fbd2a8')},
+ puppy:{n:'강아지',g:quad('#fff',`<path d="M38 4Q52-4 48-18" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M38 4Q52-4 48-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,`<circle cx="-30" cy="-12" r="18" fill="#fff" ${OL}/><ellipse cx="-47" cy="-8" rx="6" ry="13" fill="#a5714a" ${OL}/><ellipse cx="-13" cy="-8" rx="6" ry="13" fill="#a5714a" ${OL}/><ellipse cx="-24" cy="-18" rx="6" ry="5" fill="#e9c9a8"/><circle cx="-36" cy="-14" r="2.6" fill="${K}"/><circle cx="-24" cy="-14" r="2.6" fill="${K}"/><ellipse cx="-30" cy="-6" rx="3.5" ry="2.5" fill="${K}"/><path d="M-32-2q2 6 4 0" fill="#ff6b8b"/>`,'#fff','<ellipse cx="16" cy="6" rx="10" ry="7" fill="#c89b72"/>')},
+ deer:{n:'루돌프',g:quad('#a66a3a',`<ellipse cx="40" cy="0" rx="5" ry="7" fill="#fff" ${OL}/>`,`<path d="M-40-26C-44-38-54-40-58-50M-48-36L-58-34M-20-26C-16-38-6-40-2-50M-12-36L-2-34" stroke="#8d5524" stroke-width="4.5" stroke-linecap="round" fill="none"/><ellipse cx="-30" cy="-12" rx="16" ry="19" fill="#a66a3a" ${OL}/><ellipse cx="-30" cy="-2" rx="10" ry="8" fill="#d9a77a"/><circle cx="-36" cy="-16" r="2.6" fill="${K}"/><circle cx="-24" cy="-16" r="2.6" fill="${K}"/><circle cx="-30" cy="-5" r="5" fill="#ef4b4b" ${OL}/>`,'#d9a77a','<circle cx="4" cy="2" r="3" fill="#f3d9bd"/><circle cx="18" cy="8" r="3" fill="#f3d9bd"/><circle cx="12" cy="-2" r="2.5" fill="#f3d9bd"/>')},
+ santaface:{n:'산타',g:`<rect x="-20" y="34" width="16" height="14" rx="4" fill="${K}"/><rect x="4" y="34" width="16" height="14" rx="4" fill="${K}"/><rect x="-17" y="20" width="12" height="18" fill="#d62839" ${OL}/><rect x="5" y="20" width="12" height="18" fill="#d62839" ${OL}/><ellipse cx="-34" cy="6" rx="8" ry="15" fill="#d62839" ${OL} transform="rotate(25 -34 6)"/><ellipse cx="34" cy="6" rx="8" ry="15" fill="#d62839" ${OL} transform="rotate(-25 34 6)"/><circle cx="-40" cy="18" r="6" fill="#3cae63" ${OL}/><circle cx="40" cy="18" r="6" fill="#3cae63" ${OL}/><path d="M-26-6Q-28 26-22 26H22Q28 26 26-6Q0-14-26-6Z" fill="#d62839" ${OL}/><rect x="-26" y="8" width="52" height="8" fill="${K}"/><rect x="-6" y="7" width="12" height="10" rx="2" fill="none" stroke="#ffcc33" stroke-width="3"/><path d="M0-6V8" stroke="#fff" stroke-width="5"/><circle cx="0" cy="-22" r="15" fill="#ffd7ba" ${OL}/><path d="M-16-22C-20 2 20 2 16-22C10-12-10-12-16-22Z" fill="#fff" ${OL}/><path d="M-16-26C-12-52 14-52 22-40L24-30 16-26Z" fill="#d62839" ${OL}/><rect x="-18" y="-31" width="36" height="8" rx="4" fill="#fff" ${OL}/><circle cx="26" cy="-34" r="5.5" fill="#fff" ${OL}/><circle cx="-5" cy="-19" r="2.3" fill="${K}"/><circle cx="5" cy="-19" r="2.3" fill="${K}"/><circle cx="0" cy="-14" r="3" fill="#ff9f8a"/>`},
+ bunny:{n:'토끼',g:`<ellipse cx="22" cy="30" rx="8" ry="8" fill="#fff" ${OL}/><ellipse cx="0" cy="18" rx="24" ry="26" fill="#fff" ${OL}/><ellipse cx="0" cy="22" rx="13" ry="16" fill="#ffeef3"/><ellipse cx="-14" cy="42" rx="11" ry="6" fill="#fff" ${OL}/><ellipse cx="14" cy="42" rx="11" ry="6" fill="#fff" ${OL}/><ellipse cx="-16" cy="12" rx="6" ry="9" fill="#fff" ${OL} transform="rotate(20 -16 12)"/><ellipse cx="16" cy="12" rx="6" ry="9" fill="#fff" ${OL} transform="rotate(-20 16 12)"/><ellipse cx="-9" cy="-44" rx="7" ry="18" fill="#fff" ${OL}/><ellipse cx="9" cy="-44" rx="7" ry="18" fill="#fff" ${OL}/><ellipse cx="-9" cy="-44" rx="3" ry="12" fill="#ffb3c6"/><ellipse cx="9" cy="-44" rx="3" ry="12" fill="#ffb3c6"/><ellipse cx="0" cy="-18" rx="20" ry="17" fill="#fff" ${OL}/><circle cx="-7" cy="-20" r="2.8" fill="${K}"/><circle cx="7" cy="-20" r="2.8" fill="${K}"/><path d="M-3-12Q0-9 3-12" stroke="${K}" stroke-width="2" fill="none"/><circle cx="-13" cy="-13" r="3.5" fill="#ffb3c6"/><circle cx="13" cy="-13" r="3.5" fill="#ffb3c6"/><path d="M-12 2Q0 8 12 2" stroke="#ef4b4b" stroke-width="5" fill="none" stroke-linecap="round"/>`},
  photo:{n:'내 사진'}
 };
 const PICS=['penguin','bear','kitty','puppy','deer','santaface','bunny'];
@@ -338,7 +339,7 @@ const STAMPS={
  snow:{n:'눈사람 우표',g:ST('#dcebff',`<circle cy="16" r="20" fill="#fff" ${OL}/><circle cy="-14" r="14" fill="#fff" ${OL}/><circle cx="-5" cy="-16" r="2.2" fill="${K}"/><circle cx="5" cy="-16" r="2.2" fill="${K}"/><path d="M0-12L10-10 0-8Z" fill="#ff8c1a"/><path d="M-16-1Q0 6 16-1" stroke="#ef4b4b" stroke-width="6" fill="none"/><path d="M-12-26h24l-4-12h-16z" fill="#ef4b4b" ${OL}/>`)},
  heart:{n:'하트 우표',g:ST('#ffe3ea','<g transform="scale(1.1)">'+STK.heart.g+'</g>')},
  mochi:{n:'찹쌀떡 우표',g:ST('#fff4d6','<g transform="scale(.95)">'+STK.mochi.g+'</g>')},
- deer:{n:'루돌프 우표',g:ST('#ffeedd','<g transform="translate(0 8) scale(.72)">'+STK.deer.g+'</g>')},
+ deer:{n:'루돌프 우표',g:ST('#ffeedd','<g transform="translate(4 6) scale(.62)">'+STK.deer.g+'</g>')},
  gift:{n:'선물 우표',g:ST('#ffe6e6','<g transform="translate(0 6) scale(.85)">'+STK.giftr.g+'</g>')},
  star:{n:'별 우표',g:ST('#1f2f5c','<g transform="scale(.9)">'+STK.topstar.g+'</g><circle cx="-24" cy="-32" r="2" fill="#fff"/><circle cx="26" cy="30" r="2" fill="#fff"/>')}
 };
@@ -357,7 +358,7 @@ function scene(d,o={}){
   const ring=i=>o.sel===i?'<circle r="54" fill="none" stroke="#ffc43d" stroke-width="4" stroke-dasharray="8 6"/>':'';
   const itm=(it,i)=>`<g class="it" data-i="${i}" transform="${tf(it)}"><circle r="${it.k==='photo'?52:34}" fill="transparent"/>${it.k==='photo'?photoG(it.src):STK[it.k].g}${ring(i)}</g>`;
   const pick=f=>d.i.map((it,i)=>f(it)?itm(it,i):'').join('');
-  const back=pick(it=>STK[it.k].back),front=pick(it=>!STK[it.k].back&&it.k!=='photo'),photos=pick(it=>it.k==='photo');
+  const back=pick(it=>STK[it.k].back),front=pick(it=>!STK[it.k].back&&it.k!=='photo'),photos=o.noPhoto?'':pick(it=>it.k==='photo');
   const snow=o.snow?SNOW.map(f=>`<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${f.r.toFixed(1)}" fill="#fff" opacity=".85"${o.anim&&!RM?` class="sf" style="animation-duration:${f.d.toFixed(1)}s;animation-delay:${f.o.toFixed(1)}s"`:''}/>`).join(''):'';
   const body=(cy,r)=>`<circle cx="180" cy="${cy}" r="${r}" fill="url(#n${u})" stroke="${K}" stroke-width="3.5"/>`;
   const base=d.o==='tree'?TREE:body(368,90)+body(246,68)+body(140,54);
@@ -568,9 +569,26 @@ function copyFrom(ta,msg){
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('칸을 길게 눌러 전체 선택 후 복사해 주세요'));
   else toast('칸을 길게 눌러 전체 선택 후 복사해 주세요');
 }
+const SB={url:'https://gjqnpjinxewexchmkuaw.supabase.co',key:'sb_publishable_Yuwg8EpcLmMhc75dT-qG3Q__miWBvTz'};
+const sbHead=()=>Object.assign({apikey:SB.key},SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{});
+async function sbSave(data){
+  if(!SB.url||!SB.key)return null;
+  for(let n=0;n<4;n++){
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>SA[v%SA.length]).join('');
+    const r=await timed(fetch(SB.url+'/rest/v1/cards',{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},sbHead()),body:JSON.stringify({id,data})}));
+    if(r.ok)return id;if(r.status!==409)return null;
+  }
+  return null;
+}
+async function sbLoad(id){
+  if(!SB.url||!SB.key)throw 0;
+  const r=await timed(fetch(SB.url+'/rest/v1/cards?select=data&id=eq.'+encodeURIComponent(id),{headers:sbHead()}));
+  if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j)||!j[0])throw 1;return unpack(j[0].data);
+}
 $('#mkLink').addEventListener('click',async()=>{
   if(busy)return;busy=true;const btn=$('#mkLink');btn.textContent='만드는 중…';
-  const code=await enc(pack(S));own='card-'+code;try{location.hash=own}catch(e){}
+  const data=pack(S);let id=null;try{id=await sbSave(data)}catch(e){id=null}
+  own=id||('card-'+await enc(data));try{location.hash=own}catch(e){}
   const solo=!window.claude&&/github\.io$/.test(location.hostname);
   $('#code').value=(solo?location.origin+location.pathname:HOME)+'#'+own;
   $('#share').hidden=!(solo&&navigator.share);
@@ -618,7 +636,9 @@ async function tryOpen(raw){
   if(!m){toast('카드 코드를 찾지 못했어요');return}
   try{openRecv(await dec(m[1]))}catch(e){toast('카드를 열 수 없어요. 코드가 잘렸는지 확인해 주세요')}
 }
-const fromHash=()=>{const h=location.hash.slice(1);if(h&&h!==own&&(h.startsWith('card-')||/^[uz][a-z2-7]{20,}$/.test(h)))tryOpen(h)};
+const fromHash=async()=>{const h=location.hash.slice(1);if(!h||h===own)return;
+  if(/^[a-z0-9]{6}$/.test(h)){try{openRecv(await sbLoad(h))}catch(e){toast(e===1?'카드를 찾을 수 없어요. 링크를 다시 확인해 주세요':'카드를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요')}return}
+  if(h.startsWith('card-')||/^[uz][a-z2-7]{20,}$/.test(h))tryOpen(h)};
 addEventListener('hashchange',fromHash);
 
 /* png */
@@ -626,8 +646,17 @@ let dl=null;
 async function png(d){
   try{await Promise.all(['28px "Hi Melody"','24px "Gamja Flower"'].map(f=>document.fonts.load(f)))}catch(e){}
   const c=document.createElement('canvas'),k=2;c.width=720*k;c.height=480*k;const x=c.getContext('2d');x.scale(k,k);
-  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgWrap(d,{snow:1}));
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgWrap(d,{snow:1,noPhoto:1}));
   await img.decode();x.drawImage(img,0,0,360,480);
+  for(const it of d.i){
+    if(it.k!=='photo'||!PHOTO.test(it.src))continue;
+    const p=new Image();p.src=it.src;try{await p.decode()}catch(e){continue}
+    x.save();x.translate(it.x,it.y);x.rotate(it.r*Math.PI/180);x.scale(it.s,it.s);
+    x.fillStyle='#fff';x.fillRect(-46,-46,92,108);x.strokeStyle=K;x.lineWidth=3;x.strokeRect(-46,-46,92,108);
+    const m=Math.min(p.naturalWidth,p.naturalHeight);x.drawImage(p,(p.naturalWidth-m)/2,(p.naturalHeight-m)/2,m,m,-38,-38,76,76);
+    x.rotate(-7*Math.PI/180);x.globalAlpha=.9;x.fillStyle='#ffe08a';x.fillRect(-15,-56,30,16);
+    x.restore();
+  }
   const rr=(X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
   if(d.n){const w=Math.min(160,44+d.n.length*19);x.fillStyle='#ef4b4b';rr(180-w/2,428,w,36,18);x.fill();x.strokeStyle=K;x.lineWidth=3;x.stroke();x.fillStyle='#fff';x.font='24px "Gamja Flower", sans-serif';x.textAlign='center';x.fillText(d.n,180,454)}
   const fr={snow:'#ef4b4b',ink:'#ffcc33'}[d.p],ink=d.p==='ink'?'#fff':K;
