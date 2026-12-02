@@ -217,20 +217,17 @@ footer{border-top:4px dashed #2b2b2b33}
         <button class="btn ghost" data-go="make">더 꾸미기</button>
       </div>
       <div class="box" id="linkBox" hidden>
-        <p id="linkMsg"></p>
-        <p class="short" id="short" hidden></p>
-        <textarea id="code" readonly aria-label="카드 링크" hidden></textarea>
-        <div class="row" style="margin-top:10px"><button class="btn gold" id="copy">카드 링크 복사</button><button class="btn ghost" id="share" hidden>카톡으로 공유</button></div>
+        <p><b>카드가 완성됐어요!</b></p>
+        <p class="hint" style="margin:0 0 6px"><b>링크</b> — 주소창에 붙여 넣거나 카톡에서 누르면 바로 열려요.</p>
+        <textarea id="code" readonly aria-label="카드 링크"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn gold" id="copy">링크 복사</button><button class="btn ghost" id="share" hidden>카톡으로 공유</button></div>
+      </div>
+      </div>
       </div>
     </div>
   </section>
 </div></main>
 
-<footer class="band"><div class="wrap">
-  <h2>카드 링크를 받았나요?</h2>
-  <p class="lead" style="margin-bottom:12px">받은 카드 링크를 붙여 넣으면 봉투가 도착해요.</p>
-  <form class="find" id="findForm"><input id="findIn" placeholder="받은 카드 링크를 붙여 넣기" aria-label="카드 코드" autocomplete="off"><button class="btn gold">카드 열기</button></form>
-</div></footer>
 
 <section class="recv" id="recv" hidden aria-live="polite">
   <h2 id="rTitle"></h2>
@@ -369,6 +366,7 @@ function scene(d,o={}){
 const svgWrap=(d,o)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" width="360" height="480">${scene(d,o)}</svg>`;
 const HOLLY='<svg class="holly" viewBox="-40 -24 80 48" aria-hidden="true"><path d="M-6 0C-20-18-36-8-34 6C-26 0-16 4-6 0Z" fill="#2d6a4f"/><path d="M6 0C20-18 36-8 34 6C26 0 16 4 6 0Z" fill="#40916c"/><circle cx="-4" cy="4" r="6" fill="#e63946"/><circle cx="7" cy="6" r="6" fill="#d62839"/><circle cx="1" cy="-4" r="6" fill="#e63946"/></svg>';
 
+const DEF_TO='나의 최애 링구',DEF_MSG='메리크리스마스~! 링커스 활동 수고했어 ~! ♥♥♥';
 function card(d,flipped){
   const w=document.createElement('div');
   w.className='flip pop'+(flipped?' flipped':'');w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-label','카드 뒤집기');
@@ -379,8 +377,8 @@ function card(d,flipped){
   return w;
 }
 function fillBack(w,d){
-  w.querySelector('.to').textContent='To. '+(d.t||'나의 최애 링구');
-  w.querySelector('.msg').textContent=d.m||'메리크리스마스~! 링커스 활동 수고했어 ~! ♥♥♥';
+  w.querySelector('.to').textContent='To. '+(d.t||DEF_TO);
+  w.querySelector('.msg').textContent=d.m||DEF_MSG;
   w.querySelector('.from').textContent=d.f?'From. '+d.f:'';
 }
 
@@ -532,7 +530,7 @@ $('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');i
 
 /* steps */
 function show(v){
-  if(v==='send'&&(!S.t.trim()||!S.m.trim())){toast('받는 사람과 편지를 채워 주세요');v='write'}
+  if(v==='send'){if(!S.t.trim())S.t=DEF_TO;if(!S.m.trim())S.m=DEF_MSG;save()}
   for(const s of ['make','write','send'])$('#v-'+s).hidden=s!==v;
   $$('.step').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
   if(v==='make')draw();
@@ -559,27 +557,25 @@ async function shortCode(data){
 }
 let busy=false;
 const HOME='https://jeongin-y.github.io/christmas-card/';
-function copyLink(){
-  const ta=$('#code'),t=ta.value;if(!t)return;
-  ta.hidden=false;ta.removeAttribute('readonly');ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(e){}
+function copyFrom(ta,msg){
+  const t=ta.value;if(!t)return;
+  ta.removeAttribute('readonly');ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(e){}
   let ok=false;try{ok=document.execCommand('copy')}catch(e){}
   ta.setAttribute('readonly','');
-  if(ok){toast('카드 링크를 복사했어요! 카톡에 붙여 넣으세요');return}
-  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('카드 링크를 복사했어요! 카톡에 붙여 넣으세요'),()=>toast('링크 칸을 길게 눌러 전체 선택 후 복사해 주세요'));
-  else toast('링크 칸을 길게 눌러 전체 선택 후 복사해 주세요');
+  if(ok){toast(msg);return}
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('칸을 길게 눌러 전체 선택 후 복사해 주세요'));
+  else toast('칸을 길게 눌러 전체 선택 후 복사해 주세요');
 }
 $('#mkLink').addEventListener('click',async()=>{
-  if(busy)return;busy=true;const btn=$('#mkLink');btn.textContent='링크 만드는 중…';
-  own='card-'+await enc(pack(S));try{location.hash=own}catch(e){}
+  if(busy)return;busy=true;const btn=$('#mkLink');btn.textContent='만드는 중…';
+  const code=await enc(pack(S));own='card-'+code;try{location.hash=own}catch(e){}
   const solo=!window.claude&&/github\.io$/.test(location.hostname);
-  const link=(solo?location.origin+location.pathname:HOME)+'#'+own;
-  $('#code').value=link;$('#code').hidden=false;$('#short').hidden=true;
+  $('#code').value=(solo?location.origin+location.pathname:HOME)+'#'+own;
   $('#share').hidden=!(solo&&navigator.share);
-  $('#linkMsg').innerHTML='<b>카드 링크가 나왔어요!</b> 아래 <b>카드 링크 복사</b>를 눌러 카톡에 붙여 넣어 주세요. 받는 사람이 링크를 누르면 봉투가 바로 도착해요.';
   $('#linkBox').hidden=false;btn.textContent='카드 링크 만들기';busy=false;
   $('#linkBox').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 });
-$('#copy').addEventListener('click',copyLink);
+$('#copy').addEventListener('click',()=>copyFrom($('#code'),'카드 링크를 복사했어요! 크롬 주소창에 붙여 넣으면 바로 열려요'));
 $('#share').addEventListener('click',async()=>{try{await navigator.share({title:'메링 크리스마스',text:'크리스마스 카드가 도착했어요 💌',url:$('#code').value})}catch(e){}});
 
 /* receive */
@@ -597,7 +593,11 @@ $('#env').addEventListener('click',()=>{
   setTimeout(()=>{env.hidden=true;$('#rCard').replaceChildren(card(got,false));$('#rCard').hidden=false;$('#rActs').hidden=false;$('#rSub').textContent='카드를 누르면 뒷면의 편지를 읽을 수 있어요'},RM?0:650);
 });
 $('#rFlip').addEventListener('click',()=>$('#rCard .flip')?.classList.toggle('flipped'));
-$('#rClose').addEventListener('click',()=>{$('#recv').hidden=true;document.body.classList.remove('lock');if(location.hash&&location.hash.slice(1)!==own){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}show('make')});
+$('#rClose').addEventListener('click',()=>{$('#recv').hidden=true;document.body.classList.remove('lock');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}own='';
+  S=fresh('tree');delete stash.snow;delete stash.tree;sel=-1;tab=TABS.tree[0][0];
+  for(const[id,k]of[['to','t'],['msg','m'],['from','f']])$('#'+id).value='';
+  $('#cnt').textContent='0 / 200';$$('.base button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base==='tree'));
+  papers();stamps();palette();save();show('make')});
 $('#preview').addEventListener('click',()=>openRecv(unpack(pack(S))));
 async function tryOpen(raw){
   const v=String(raw).trim().toLowerCase().replace(/\s/g,'');
@@ -613,7 +613,6 @@ async function tryOpen(raw){
   if(!m){toast('카드 코드를 찾지 못했어요');return}
   try{openRecv(await dec(m[1]))}catch(e){toast('카드를 열 수 없어요. 코드가 잘렸는지 확인해 주세요')}
 }
-$('#findForm').addEventListener('submit',e=>{e.preventDefault();tryOpen($('#findIn').value)});
 const fromHash=()=>{const h=location.hash.slice(1);if(h&&h!==own&&(h.startsWith('card-')||/^[uz][a-z2-7]{20,}$/.test(h)))tryOpen(h)};
 addEventListener('hashchange',fromHash);
 
