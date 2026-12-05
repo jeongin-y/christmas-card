@@ -102,13 +102,13 @@ footer{border-top:4px dashed #2b2b2b33}
 /* receive */
 .recv{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--paper) repeating-linear-gradient(var(--paper) 0 33px,var(--line) 33px 35px);padding:max(5vh,24px) 16px 40px;text-align:center}
 .recv h2{font-size:clamp(32px,6vw,44px);text-wrap:balance}
-.env{position:relative;display:block;width:min(86vw,380px);aspect-ratio:7/5;margin:30px auto 18px;border:4px solid var(--ink);padding:0;border-radius:var(--wob2);background:var(--red);cursor:pointer;perspective:900px;box-shadow:7px 8px 0 var(--ink);animation:bob 2.4s ease-in-out infinite;overflow:hidden}
-.env::before{content:"";position:absolute;inset:0;background:#d93a3a;clip-path:polygon(0 100%,0 6%,50% 58%,100% 6%,100% 100%)}
-.flap{position:absolute;left:0;right:0;top:0;height:62%;background:#ff7a7a;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease}
+.env{position:relative;display:block;width:min(86vw,380px);aspect-ratio:7/5;margin:30px auto 18px;border:4px solid var(--ink);padding:0;border-radius:var(--wob2);background:var(--e1,#ef4b4b);cursor:pointer;perspective:900px;box-shadow:7px 8px 0 var(--ink);animation:bob 2.4s ease-in-out infinite;overflow:hidden}
+.env::before{content:"";position:absolute;inset:0;background:var(--e3,#d93a3a);clip-path:polygon(0 100%,0 6%,50% 58%,100% 6%,100% 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;background:var(--e2,#ff7a7a);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease}
 .env.open .flap{transform:rotateX(180deg)}
 .env.open{animation:none}
 .seal{position:absolute;left:50%;top:56%;width:64px;height:60px;margin:-30px 0 0 -32px;display:grid;place-items:center}
-.envto{position:absolute;left:0;right:0;bottom:7%;font:34px "Hi Melody","Gaegu",cursive;color:#fff;rotate:-3deg}
+.envto{position:absolute;left:0;right:0;bottom:7%;font:34px "Hi Melody","Gaegu",cursive;color:var(--et,#fff);rotate:-3deg}
 .pop{animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
 @keyframes pop{from{transform:scale(.5) translateY(60px) rotate(-10deg);opacity:0}}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
@@ -140,6 +140,19 @@ footer{border-top:4px dashed #2b2b2b33}
 .emo button:nth-child(odd){rotate:-3deg}.emo button:nth-child(even){rotate:3deg}
 .emo button:hover{background:#fff3c4;transform:scale(1.1)}
 .short{font:52px/1 "Gamja Flower",sans-serif;letter-spacing:.12em;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:var(--wob2);padding:14px 8px;margin:6px 0 4px !important;rotate:-1deg}
+.edeco{position:absolute;inset:0;pointer-events:none}
+.edeco span{position:absolute;width:20%;aspect-ratio:1;display:block}
+.edeco span svg{width:100%;height:100%;display:block;filter:url(#crayon)}
+.edeco .eph{width:24%;aspect-ratio:auto;background:#fff;border:3px solid var(--ink);padding:5% 5% 14%;box-shadow:2px 3px 0 #2b2b2b44}
+.edeco .eph img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.envp{width:min(100%,330px);margin:8px 0 6px;animation:none;cursor:default;box-shadow:5px 6px 0 var(--ink)}
+.envto{text-align:center}.envp .envto{font-size:26px}
+.epal [data-ek=flake] svg{background:#bcd6ff;border-radius:50%}.envp .stamp{width:52px;height:62px}
+.mini{font-size:17px;color:var(--mut);margin:12px 0 6px}
+.ecolors{display:flex;flex-wrap:wrap;gap:10px}
+.ecolors button{width:46px;height:46px;border-radius:12px 18px 10px 16px;border:3px solid #2b2b2b44;cursor:pointer}
+.ecolors button.on{border:4px solid var(--ink);transform:rotate(-8deg) scale(1.08)}
+.epal{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}.epal svg{width:46px;height:46px}
 [hidden]{display:none !important}
 @media(max-width:600px){.band{padding-left:max(5vw,56px)}.panel{padding:16px}.pal{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}.pal svg,.sw{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.sf,.env,.pop,.doodle{animation:none}.inner,.flap{transition:none}}
@@ -201,6 +214,13 @@ footer{border-top:4px dashed #2b2b2b33}
       <div class="papers" id="papers"></div>
       <label>봉투에 붙일 우표</label>
       <div class="stamps" id="stamps"></div>
+      <label>봉투 꾸미기</label>
+      <div class="env envp" id="envPrev" aria-label="봉투 미리보기"><span class="flap"></span><span class="seal"><svg width="56" height="52" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="edeco"></span><span class="stamp"></span><span class="envto"></span></div>
+      <p class="mini">봉투 색</p>
+      <div class="ecolors" id="ecolors"></div>
+      <p class="mini">봉투에 붙일 그림 (4개까지) · 내 사진 1장</p>
+      <div class="pal epal" id="epal"></div>
+      <input type="file" id="efile" accept="image/*" hidden>
       <div class="row"><button class="btn ghost" data-go="make">이전</button><button class="btn" data-go="send">카드 완성하기</button></div>
     </div>
   </section>
@@ -233,7 +253,7 @@ footer{border-top:4px dashed #2b2b2b33}
   <div style="text-align:left;max-width:760px;margin:0 auto 14px"><button class="btn ghost" id="rBackTop" hidden style="font-size:20px;min-height:44px;padding:2px 16px">← 이전 화면</button></div>
   <h2 id="rTitle"></h2>
   <p class="lead" id="rSub">봉투를 눌러 열어 보세요</p>
-  <button class="env" id="env" aria-label="봉투 열기"><span class="flap"></span><span class="seal"><svg width="64" height="60" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="stamp" id="envStamp"></span><span class="envto" id="envTo"></span></button>
+  <button class="env" id="env" aria-label="봉투 열기"><span class="flap"></span><span class="seal"><svg width="64" height="60" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="edeco"></span><span class="stamp" id="envStamp"></span><span class="envto" id="envTo"></span></button>
   <div id="rCard" hidden></div>
   <div class="row" id="rActs" hidden style="justify-content:center">
     <button class="btn ghost" id="rBack" hidden>← 이전 화면으로</button>
@@ -343,6 +363,18 @@ const STAMPS={
  gift:{n:'선물 우표',g:ST('#ffe6e6','<g transform="translate(0 6) scale(.85)">'+STK.giftr.g+'</g>')},
  star:{n:'별 우표',g:ST('#1f2f5c','<g transform="scale(.9)">'+STK.topstar.g+'</g><circle cx="-24" cy="-32" r="2" fill="#fff"/><circle cx="26" cy="30" r="2" fill="#fff"/>')}
 };
+const ENV={red:{n:'빨강',c:['#ef4b4b','#ff7a7a','#d93a3a','#fff']},green:{n:'초록',c:['#3cae63','#72d293','#2e9152','#fff']},blue:{n:'파랑',c:['#4b8bf5','#8ab4ff','#3a72d6','#fff']},pink:{n:'분홍',c:['#ff8fb1','#ffbfd2','#f2739a','#fff']},yellow:{n:'노랑',c:['#ffcc33','#ffe27f','#eab51d','#2b2b2b']},kraft:{n:'크라프트',c:['#c8a27a','#dfc19e','#b08a62','#2b2b2b']},navy:{n:'밤하늘',c:['#25396a','#3f5a96','#1b2b52','#fff']},white:{n:'하양',c:['#ffffff','#f1f1f1','#e4e4e4','#2b2b2b']}};
+const EDECO=['heart','star','flake','mochi','redbow','cane','bell','tree','ginger','penguin','bear','bunny','kitty','puppy','deer','santaface'];
+const ESLOT=[['5%','7%',-10],['4%','52%',8],['78%','56%',-6],['27%','28%',12]];
+function buildEnv(el,d){
+  const c=ENV[d.e]?.c||ENV.red.c;['--e1','--e2','--e3','--et'].forEach((v,i)=>el.style.setProperty(v,c[i]));
+  el.querySelector('.stamp').innerHTML=stampSvg(d.s);
+  el.querySelector('.envto').textContent='To. '+(d.t||DEF_TO);
+  const box=el.querySelector('.edeco');box.replaceChildren();
+  let slot=0;
+  if(d.ep&&PHOTO.test(d.ep)){const sp=document.createElement('span');sp.className='eph';sp.style.left='5%';sp.style.top='7%';sp.style.rotate='-8deg';const im=document.createElement('img');im.alt='';im.src=d.ep;sp.append(im);box.append(sp);slot=1}
+  for(const k of d.es){if(slot>=ESLOT.length)break;const[l,t,r]=ESLOT[slot++];const sp=document.createElement('span');sp.style.left=l;sp.style.top=t;sp.style.rotate=r+'deg';sp.innerHTML=`<svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>`;box.append(sp)}
+}
 const stampSvg=k=>`<svg viewBox="-40 -46 80 92" aria-hidden="true">${STAMPS[k].g}</svg>`;
 let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
 const SNOW=Array.from({length:28},()=>({x:rnd()*360,y:rnd()*400,r:1.5+rnd()*2.8,d:7+rnd()*8,o:-rnd()*14}));
@@ -389,12 +421,12 @@ function fillBack(w,d){
 const mk=(k,x,y,s=1)=>({k,x:x??STK[k].x??180,y:y??STK[k].y??240,s,r:0});
 const DEF={snow:()=>[mk('arms'),mk('btns'),mk('red'),mk('smile'),mk('santa')],
  tree:()=>[mk('lights'),mk('topstar'),mk('ballr',152,138,.62),mk('ballb',210,212,.62),mk('ballg',128,256,.62),mk('ballp',236,300,.62),mk('bell',170,330,.62),mk('ballr',262,362,.62),mk('ballb',104,360,.62),mk('gift',96,414,.85),mk('giftr',268,412,.85)]};
-const fresh=o=>({o,b:'night',p:'snow',s:'tree',n:'',t:'',f:'',m:'',i:DEF[o]()});
-const pack=d=>({o:d.o,b:d.b,p:d.p,s:d.s,n:d.n,t:d.t,f:d.f,m:d.m,i:d.i.map(it=>{const a=[it.k,Math.round(it.x),Math.round(it.y),Math.round(it.s*100),Math.round(it.r)];if(it.k==='photo')a.push(it.src);return a})});
+const fresh=o=>({o,b:'night',p:'snow',s:'tree',e:'red',es:[],ep:'',n:'',t:'',f:'',m:'',i:DEF[o]()});
+const pack=d=>({o:d.o,b:d.b,p:d.p,s:d.s,e:d.e,es:d.es,ep:d.ep||undefined,n:d.n,t:d.t,f:d.f,m:d.m,i:d.i.map(it=>{const a=[it.k,Math.round(it.x),Math.round(it.y),Math.round(it.s*100),Math.round(it.r)];if(it.k==='photo')a.push(it.src);return a})});
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 function unpack(o){
   o=o&&typeof o==='object'?o:{};
-  const d={o:o.o==='tree'?'tree':'snow',b:Object.hasOwn(BG,o.b)?o.b:'night',p:Object.hasOwn(PAPER,o.p)?o.p:'snow',s:Object.hasOwn(STAMPS,o.s)?o.s:'tree',n:'',t:str(o.t,20),f:str(o.f,20),m:str(o.m,200),i:[]};
+  const d={o:o.o==='tree'?'tree':'snow',b:Object.hasOwn(BG,o.b)?o.b:'night',p:Object.hasOwn(PAPER,o.p)?o.p:'snow',s:Object.hasOwn(STAMPS,o.s)?o.s:'tree',e:Object.hasOwn(ENV,o.e)?o.e:'red',es:(Array.isArray(o.es)?o.es:[]).filter(k=>typeof k==='string'&&EDECO.includes(k)).slice(0,4),ep:typeof o.ep==='string'&&o.ep.length<60000&&PHOTO.test(o.ep)?o.ep:'',n:'',t:str(o.t,20),f:str(o.f,20),m:str(o.m,200),i:[]};
   let ph=0;
   for(const a of (Array.isArray(o.i)?o.i:[]).slice(0,40)){
     if(!Array.isArray(a)||!Object.hasOwn(STK,a[0]))continue;
@@ -475,6 +507,12 @@ $('#pal').addEventListener('click',e=>{
   }
   palette();draw();save();
 });
+async function squash(f,n=150){
+  const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+  const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(img.naturalWidth,img.naturalHeight);
+  x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg',.72);
+}
 $('#file').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
@@ -528,8 +566,21 @@ $('#emo').innerHTML=EMO.map(e=>`<button type="button" data-e="${e}" aria-label="
 $('#emo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const t=$('#msg');if(t.value.length+b.dataset.e.length>200){toast('편지는 200자까지 쓸 수 있어요');return}t.focus();t.setRangeText(b.dataset.e,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))});bind('msg','m');bind('from','f');$('#cnt').textContent=`${S.m.length} / 200`;
 function papers(){$('#papers').innerHTML=Object.entries(PAPER).map(([k,c])=>`<button data-p="${k}" class="${S.p===k?'on':''}" style="background:${c}" aria-label="${{snow:'하얀',ink:'까만'}[k]} 편지지"></button>`).join('')}
 $('#papers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.p=b.dataset.p;papers();save();const c=$('#wCard .flip');if(c)c.querySelector('.back').className='face back pp-'+S.p});
+function envUI(){
+  $('#ecolors').innerHTML=Object.entries(ENV).map(([k,v])=>`<button data-e="${k}" class="${S.e===k?'on':''}" style="background:${v.c[0]}" aria-label="${v.n} 봉투"></button>`).join('');
+  $('#epal').innerHTML=`<button class="up${S.ep?' on':''}" data-eup="1"><b>${S.ep?'×':'+'}</b>${S.ep?'사진 빼기':'내 사진'}</button>`+EDECO.map(k=>`<button data-ek="${k}" class="${S.es.includes(k)?'on':''}"><svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>${STK[k].n}</button>`).join('');
+  buildEnv($('#envPrev'),S);
+}
+$('#ecolors').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.e=b.dataset.e;envUI();save()});
+$('#epal').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.eup){if(S.ep){S.ep='';envUI();save()}else $('#efile').click();return}
+  const k=b.dataset.ek;if(S.es.includes(k))S.es=S.es.filter(x=>x!==k);else{if(S.es.length>=4){toast('봉투 그림은 4개까지 붙일 수 있어요');return}S.es=[...S.es,k]}
+  envUI();save();
+});
+$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.ep=await squash(f);envUI();save();toast('봉투에 사진을 붙였어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
 function stamps(){$('#stamps').innerHTML=Object.keys(STAMPS).map(k=>`<button data-s="${k}" class="${S.s===k?'on':''}" aria-label="${STAMPS[k].n}">${stampSvg(k)}</button>`).join('')}
-$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();save();toast(STAMPS[S.s].n+'를 붙였어요')});
+$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();buildEnv($('#envPrev'),S);save();toast(STAMPS[S.s].n+'를 붙였어요')});
 
 /* steps */
 function show(v){
@@ -604,8 +655,7 @@ function openRecv(d,pv){
   got=d;$('#rBack').hidden=!pv;$('#rBackTop').hidden=!pv;$('#rClose').hidden=!!pv;$('#recv').hidden=false;document.body.classList.add('lock');
   $('#rTitle').textContent=d.t?`${d.t}에게 크리스마스 카드가 도착했어요`:'크리스마스 카드가 도착했어요';
   $('#rSub').textContent='봉투를 눌러 열어 보세요';
-  $('#envTo').textContent='To. '+(d.t||'너');
-  $('#envStamp').innerHTML=stampSvg(d.s);
+  buildEnv($('#env'),d);
   const env=$('#env');env.classList.remove('open');env.hidden=false;$('#rCard').hidden=true;$('#rActs').hidden=true;
 }
 $('#env').addEventListener('click',()=>{
@@ -617,7 +667,7 @@ $('#rClose').addEventListener('click',()=>{$('#recv').hidden=true;document.body.
   S=fresh('tree');delete stash.snow;delete stash.tree;sel=-1;tab=TABS.tree[0][0];
   for(const[id,k]of[['to','t'],['msg','m'],['from','f']])$('#'+id).value='';
   $('#cnt').textContent='0 / 200';$$('.base button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base==='tree'));
-  papers();stamps();palette();save();show('make')});
+  papers();stamps();envUI();palette();save();show('make')});
 $('#preview').addEventListener('click',()=>openRecv(unpack(pack(S)),true));
 const backFromPreview=()=>{$('#recv').hidden=true;document.body.classList.remove('lock');$('#preview').focus()};
 $('#rBackTop').addEventListener('click',backFromPreview);
@@ -682,7 +732,8 @@ $('#mSave').addEventListener('click',async()=>{try{await dl.save({filename:'chri
 /* init */
 tab=TABS[S.o][0][0];
 $$('.base button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base===S.o));
-papers();stamps();palette();show('make');fromHash();
+papers();stamps();envUI();palette();show('make');fromHash();
+$('#to').addEventListener('input',()=>buildEnv($('#envPrev'),S));
 }
 </script>
 </body>
