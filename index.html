@@ -190,13 +190,13 @@ footer{border-top:4px dashed #2b2b2b33}
     <div class="panel">
       <h2>마음을 적어 주세요</h2>
       <label for="to">받는 사람</label>
-      <input id="to" maxlength="20" placeholder="나의 최애 링구" autocomplete="off">
+      <input id="to" maxlength="20" placeholder="소중한 친구" autocomplete="off">
       <label for="msg">편지</label>
-      <textarea id="msg" maxlength="200" placeholder="메리크리스마스~! 링커스 활동 수고했어 ~! ♥♥♥"></textarea>
+      <textarea id="msg" maxlength="200" placeholder="올 한 해도 너무 수고했어. 내년에도 함께하자! 메리 크리스마스 ♥"></textarea>
       <div class="emo" id="emo" aria-label="이모티콘 넣기"></div>
       <div class="count" id="cnt">0 / 200</div>
       <label for="from">보내는 사람</label>
-      <input id="from" maxlength="20" placeholder="예: 정인" autocomplete="off">
+      <input id="from" maxlength="20" placeholder="나" autocomplete="off">
       <label>편지지</label>
       <div class="papers" id="papers"></div>
       <label>봉투에 붙일 우표</label>
@@ -369,7 +369,7 @@ function scene(d,o={}){
 const svgWrap=(d,o)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" width="360" height="480">${scene(d,o)}</svg>`;
 const HOLLY='<svg class="holly" viewBox="-40 -24 80 48" aria-hidden="true"><path d="M-6 0C-20-18-36-8-34 6C-26 0-16 4-6 0Z" fill="#2d6a4f"/><path d="M6 0C20-18 36-8 34 6C26 0 16 4 6 0Z" fill="#40916c"/><circle cx="-4" cy="4" r="6" fill="#e63946"/><circle cx="7" cy="6" r="6" fill="#d62839"/><circle cx="1" cy="-4" r="6" fill="#e63946"/></svg>';
 
-const DEF_TO='나의 최애 링구',DEF_MSG='메리크리스마스~! 링커스 활동 수고했어 ~! ♥♥♥';
+const DEF_TO='소중한 친구',DEF_MSG='올 한 해도 너무 수고했어. 내년에도 함께하자! 메리 크리스마스 ♥',DEF_FROM='나';
 function card(d,flipped){
   const w=document.createElement('div');
   w.className='flip pop'+(flipped?' flipped':'');w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-label','카드 뒤집기');
@@ -382,7 +382,7 @@ function card(d,flipped){
 function fillBack(w,d){
   w.querySelector('.to').textContent='To. '+(d.t||DEF_TO);
   w.querySelector('.msg').textContent=d.m||DEF_MSG;
-  w.querySelector('.from').textContent=d.f?'From. '+d.f:'';
+  w.querySelector('.from').textContent='From. '+(d.f||DEF_FROM);
 }
 
 /* state */
@@ -533,7 +533,7 @@ $('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');i
 
 /* steps */
 function show(v){
-  if(v==='send'){if(!S.t.trim())S.t=DEF_TO;if(!S.m.trim())S.m=DEF_MSG;save()}
+  if(v==='send'){if(!S.t.trim())S.t=DEF_TO;if(!S.m.trim())S.m=DEF_MSG;if(!S.f.trim())S.f=DEF_FROM;save()}
   for(const s of ['make','write','send'])$('#v-'+s).hidden=s!==v;
   $$('.step').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
   if(v==='make')draw();
@@ -664,7 +664,7 @@ async function png(d){
   x.textAlign='left';x.fillStyle=ink;x.font='32px "Hi Melody", cursive';x.fillText('To. '+(d.t||''),394,66);
   x.font='26px "Hi Melody", cursive';let y=148;
   for(const para of (d.m||'').split('\n')){let line='';for(const ch of para){if(x.measureText(line+ch).width>290){x.fillText(line,394,y);y+=36;line=ch}else line+=ch}x.fillText(line,394,y);y+=36;if(y>420)break}
-  x.fillStyle=ink;x.font='30px "Hi Melody", cursive';x.textAlign='right';if(d.f)x.fillText('From. '+d.f,686,448);
+  x.fillStyle=ink;x.font='30px "Hi Melody", cursive';x.textAlign='right';x.fillText('From. '+(d.f||DEF_FROM),686,448);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 let lastBlob=null;
