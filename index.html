@@ -212,15 +212,6 @@ footer{border-top:4px dashed #2b2b2b33}
       <input id="from" maxlength="20" placeholder="나" autocomplete="off">
       <label>편지지</label>
       <div class="papers" id="papers"></div>
-      <label>봉투에 붙일 우표</label>
-      <div class="stamps" id="stamps"></div>
-      <label>봉투 꾸미기</label>
-      <div class="env envp" id="envPrev" aria-label="봉투 미리보기"><span class="flap"></span><span class="seal"><svg width="56" height="52" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="edeco"></span><span class="stamp"></span><span class="envto"></span></div>
-      <p class="mini">봉투 색</p>
-      <div class="ecolors" id="ecolors"></div>
-      <p class="mini">봉투에 붙일 그림 (4개까지) · 내 사진 1장</p>
-      <div class="pal epal" id="epal"></div>
-      <input type="file" id="efile" accept="image/*" hidden>
       <div class="row"><button class="btn ghost" data-go="make">이전</button><button class="btn" data-go="send">카드 완성하기</button></div>
     </div>
   </section>
@@ -229,7 +220,16 @@ footer{border-top:4px dashed #2b2b2b33}
     <div class="cardcol"><div id="sCard"></div><p class="hint">카드를 눌러 앞뒤를 확인해 보세요</p></div>
     <div class="panel">
       <h2>카드 완성!</h2>
-      <p class="lead" style="margin-bottom:0">이제 봉투에 넣어 보내 볼까요?</p>
+      <p class="lead" style="margin-bottom:0">마지막으로 봉투를 꾸며 볼까요?</p>
+      <label>봉투 미리보기</label>
+      <div class="env envp" id="envPrev" aria-label="봉투 미리보기"><span class="flap"></span><span class="seal"><svg width="56" height="52" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="edeco"></span><span class="stamp"></span><span class="envto"></span></div>
+      <p class="mini">봉투 색</p>
+      <div class="ecolors" id="ecolors"></div>
+      <p class="mini">봉투에 붙일 그림 (4개까지) · 내 사진 1장</p>
+      <div class="pal epal" id="epal"></div>
+      <input type="file" id="efile" accept="image/*" hidden>
+      <p class="mini">우표</p>
+      <div class="stamps" id="stamps"></div>
       <div class="row">
         <button class="btn" id="mkLink">카드 링크 만들기</button>
         <button class="btn gold" id="preview">받는 사람 화면 보기</button>
@@ -241,8 +241,6 @@ footer{border-top:4px dashed #2b2b2b33}
         <p class="hint" style="margin:0 0 6px"><b>링크</b> — 주소창에 붙여 넣거나 카톡에서 누르면 바로 열려요.</p>
         <textarea id="code" readonly aria-label="카드 링크"></textarea>
         <div class="row" style="margin-top:8px"><button class="btn gold" id="copy">링크 복사</button><button class="btn ghost" id="share" hidden>카톡으로 공유</button></div>
-      </div>
-      </div>
       </div>
     </div>
   </section>
@@ -571,16 +569,16 @@ function envUI(){
   $('#epal').innerHTML=`<button class="up${S.ep?' on':''}" data-eup="1"><b>${S.ep?'×':'+'}</b>${S.ep?'사진 빼기':'내 사진'}</button>`+EDECO.map(k=>`<button data-ek="${k}" class="${S.es.includes(k)?'on':''}"><svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>${STK[k].n}</button>`).join('');
   buildEnv($('#envPrev'),S);
 }
-$('#ecolors').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.e=b.dataset.e;envUI();save()});
+$('#ecolors').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.e=b.dataset.e;envUI();save();$('#linkBox').hidden=true});
 $('#epal').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.eup){if(S.ep){S.ep='';envUI();save()}else $('#efile').click();return}
   const k=b.dataset.ek;if(S.es.includes(k))S.es=S.es.filter(x=>x!==k);else{if(S.es.length>=4){toast('봉투 그림은 4개까지 붙일 수 있어요');return}S.es=[...S.es,k]}
-  envUI();save();
+  envUI();save();$('#linkBox').hidden=true;
 });
-$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.ep=await squash(f);envUI();save();toast('봉투에 사진을 붙였어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
+$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.ep=await squash(f);envUI();save();$('#linkBox').hidden=true;toast('봉투에 사진을 붙였어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
 function stamps(){$('#stamps').innerHTML=Object.keys(STAMPS).map(k=>`<button data-s="${k}" class="${S.s===k?'on':''}" aria-label="${STAMPS[k].n}">${stampSvg(k)}</button>`).join('')}
-$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();buildEnv($('#envPrev'),S);save();toast(STAMPS[S.s].n+'를 붙였어요')});
+$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();buildEnv($('#envPrev'),S);save();$('#linkBox').hidden=true;toast(STAMPS[S.s].n+'를 붙였어요')});
 
 /* steps */
 function show(v){
