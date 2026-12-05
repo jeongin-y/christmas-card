@@ -132,6 +132,7 @@ footer{border-top:4px dashed #2b2b2b33}
 .stamps button:nth-child(odd){rotate:-4deg}.stamps button:nth-child(even){rotate:4deg}
 .stamps button.on{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff8d6}
 .stamps svg{width:100%;height:100%}
+.stamps .sup{border:3px solid var(--blu);background:#eef4ff;color:var(--blu);font-family:"Gamja Flower",sans-serif;line-height:1}.stamps .sup b{font-size:30px;font-weight:400}.stamps .sup small{font-size:14px;color:var(--ink)}
 .stamp{position:absolute;right:14px;top:12px;width:66px;height:78px;background:#fff;border:3px dashed var(--ink);rotate:8deg;padding:3px}
 .stamp svg{width:100%;height:100%;display:block}
 .pal [data-k=flake] svg{background:#bcd6ff;border-radius:50%}
@@ -228,10 +229,10 @@ footer{border-top:4px dashed #2b2b2b33}
       <div class="env envp" id="envPrev" aria-label="봉투 미리보기"><span class="flap"></span><span class="seal"><svg width="56" height="52" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="edeco"></span><span class="stamp"></span><span class="envto"></span></div>
       <p class="mini">봉투 색</p>
       <div class="ecolors" id="ecolors"></div>
-      <p class="mini">봉투 배경을 내 사진으로 바꾸거나, 그림을 붙여 보세요 (그림은 4개까지)</p>
+      <p class="mini">봉투에 붙일 그림 (4개까지)</p>
       <div class="pal epal" id="epal"></div>
       <input type="file" id="efile" accept="image/*" hidden>
-      <p class="mini">우표</p>
+      <p class="mini">우표 (내 사진으로 만들 수도 있어요)</p>
       <div class="stamps" id="stamps"></div>
       <div class="row">
         <button class="btn" id="mkLink">카드 링크 만들기</button>
@@ -369,13 +370,13 @@ const EDECO=['heart','star','flake','mochi','redbow','cane','bell','tree','ginge
 const ESLOT=[['5%','7%',-10],['4%','52%',8],['78%','56%',-6],['27%','28%',12]];
 function buildEnv(el,d){
   const c=ENV[d.e]?.c||ENV.red.c;['--e1','--e2','--e3','--et'].forEach((v,i)=>el.style.setProperty(v,c[i]));
-  el.querySelector('.stamp').innerHTML=stampSvg(d.s);
+  el.querySelector('.stamp').innerHTML=stampOf(d);
   el.querySelector('.envto').textContent='To. '+(d.t||DEF_TO);
   const box=el.querySelector('.edeco');box.replaceChildren();
-  let slot=0;const ph=!!(d.ep&&PHOTO.test(d.ep));
-  el.classList.toggle('ephoto',ph);el.style.backgroundImage=ph?`url("${d.ep}")`:'';
+  let slot=0;el.classList.remove('ephoto');el.style.backgroundImage='';
   for(const k of d.es){if(slot>=ESLOT.length)break;const[l,t,r]=ESLOT[slot++];const sp=document.createElement('span');sp.style.left=l;sp.style.top=t;sp.style.rotate=r+'deg';sp.innerHTML=`<svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>`;box.append(sp)}
 }
+const stampOf=d=>d.s==='photo'&&PHOTO.test(d.sp||'')?`<svg viewBox="-40 -46 80 92" aria-hidden="true"><image href="${d.sp}" x="-40" y="-46" width="80" height="92" preserveAspectRatio="xMidYMid slice"/></svg>`:stampSvg(Object.hasOwn(STAMPS,d.s)?d.s:'tree');
 const stampSvg=k=>`<svg viewBox="-40 -46 80 92" aria-hidden="true">${STAMPS[k].g}</svg>`;
 let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
 const SNOW=Array.from({length:28},()=>({x:rnd()*360,y:rnd()*400,r:1.5+rnd()*2.8,d:7+rnd()*8,o:-rnd()*14}));
@@ -422,12 +423,12 @@ function fillBack(w,d){
 const mk=(k,x,y,s=1)=>({k,x:x??STK[k].x??180,y:y??STK[k].y??240,s,r:0});
 const DEF={snow:()=>[mk('arms'),mk('btns'),mk('red'),mk('smile'),mk('santa')],
  tree:()=>[mk('lights'),mk('topstar'),mk('ballr',152,138,.62),mk('ballb',210,212,.62),mk('ballg',128,256,.62),mk('ballp',236,300,.62),mk('bell',170,330,.62),mk('ballr',262,362,.62),mk('ballb',104,360,.62),mk('gift',96,414,.85),mk('giftr',268,412,.85)]};
-const fresh=o=>({o,b:'night',p:'snow',s:'tree',e:'red',es:[],ep:'',n:'',t:'',f:'',m:'',i:DEF[o]()});
-const pack=d=>({o:d.o,b:d.b,p:d.p,s:d.s,e:d.e,es:d.es,ep:d.ep||undefined,n:d.n,t:d.t,f:d.f,m:d.m,i:d.i.map(it=>{const a=[it.k,Math.round(it.x),Math.round(it.y),Math.round(it.s*100),Math.round(it.r)];if(it.k==='photo')a.push(it.src);return a})});
+const fresh=o=>({o,b:'night',p:'snow',s:'tree',e:'red',es:[],sp:'',n:'',t:'',f:'',m:'',i:DEF[o]()});
+const pack=d=>({o:d.o,b:d.b,p:d.p,s:d.s,e:d.e,es:d.es,sp:d.s==='photo'?d.sp:undefined,n:d.n,t:d.t,f:d.f,m:d.m,i:d.i.map(it=>{const a=[it.k,Math.round(it.x),Math.round(it.y),Math.round(it.s*100),Math.round(it.r)];if(it.k==='photo')a.push(it.src);return a})});
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 function unpack(o){
   o=o&&typeof o==='object'?o:{};
-  const d={o:o.o==='tree'?'tree':'snow',b:Object.hasOwn(BG,o.b)?o.b:'night',p:Object.hasOwn(PAPER,o.p)?o.p:'snow',s:Object.hasOwn(STAMPS,o.s)?o.s:'tree',e:Object.hasOwn(ENV,o.e)?o.e:'red',es:(Array.isArray(o.es)?o.es:[]).filter(k=>typeof k==='string'&&EDECO.includes(k)).slice(0,4),ep:typeof o.ep==='string'&&o.ep.length<120000&&PHOTO.test(o.ep)?o.ep:'',n:'',t:str(o.t,20),f:str(o.f,20),m:str(o.m,200),i:[]};
+  const d={o:o.o==='tree'?'tree':'snow',b:Object.hasOwn(BG,o.b)?o.b:'night',p:Object.hasOwn(PAPER,o.p)?o.p:'snow',s:Object.hasOwn(STAMPS,o.s)||(o.s==='photo'&&typeof o.sp==='string'&&o.sp.length<60000&&PHOTO.test(o.sp))?o.s:'tree',sp:typeof o.sp==='string'&&o.sp.length<60000&&PHOTO.test(o.sp)?o.sp:'',e:Object.hasOwn(ENV,o.e)?o.e:'red',es:(Array.isArray(o.es)?o.es:[]).filter(k=>typeof k==='string'&&EDECO.includes(k)).slice(0,4),n:'',t:str(o.t,20),f:str(o.f,20),m:str(o.m,200),i:[]};
   let ph=0;
   for(const a of (Array.isArray(o.i)?o.i:[]).slice(0,40)){
     if(!Array.isArray(a)||!Object.hasOwn(STK,a[0]))continue;
@@ -575,19 +576,18 @@ function papers(){$('#papers').innerHTML=Object.entries(PAPER).map(([k,c])=>`<bu
 $('#papers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.p=b.dataset.p;papers();save();const c=$('#wCard .flip');if(c)c.querySelector('.back').className='face back pp-'+S.p});
 function envUI(){
   $('#ecolors').innerHTML=Object.entries(ENV).map(([k,v])=>`<button data-e="${k}" class="${S.e===k?'on':''}" style="background:${v.c[0]}" aria-label="${v.n} 봉투"></button>`).join('');
-  $('#epal').innerHTML=`<button class="up${S.ep?' on':''}" data-eup="1"><b>${S.ep?'×':'+'}</b>${S.ep?'배경 빼기':'배경 사진'}</button>`+EDECO.map(k=>`<button data-ek="${k}" class="${S.es.includes(k)?'on':''}"><svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>${STK[k].n}</button>`).join('');
+  $('#epal').innerHTML=EDECO.map(k=>`<button data-ek="${k}" class="${S.es.includes(k)?'on':''}"><svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>${STK[k].n}</button>`).join('');
   buildEnv($('#envPrev'),S);
 }
 $('#ecolors').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.e=b.dataset.e;envUI();save();$('#linkBox').hidden=true});
 $('#epal').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.eup){if(S.ep){S.ep='';envUI();save()}else $('#efile').click();return}
   const k=b.dataset.ek;if(S.es.includes(k))S.es=S.es.filter(x=>x!==k);else{if(S.es.length>=4){toast('봉투 그림은 4개까지 붙일 수 있어요');return}S.es=[...S.es,k]}
   envUI();save();$('#linkBox').hidden=true;
 });
-$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.ep=await squashCover(f);envUI();save();$('#linkBox').hidden=true;toast('봉투 배경을 사진으로 바꿨어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
-function stamps(){$('#stamps').innerHTML=Object.keys(STAMPS).map(k=>`<button data-s="${k}" class="${S.s===k?'on':''}" aria-label="${STAMPS[k].n}">${stampSvg(k)}</button>`).join('')}
-$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();buildEnv($('#envPrev'),S);save();$('#linkBox').hidden=true;toast(STAMPS[S.s].n+'를 붙였어요')});
+$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.sp=await squashCover(f,160,184);S.s='photo';stamps();buildEnv($('#envPrev'),S);save();$('#linkBox').hidden=true;toast('내 사진으로 우표를 만들었어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
+function stamps(){$('#stamps').innerHTML=`<button data-sup="1" class="sup" aria-label="내 사진으로 우표 만들기"><b>+</b><small>내 사진</small></button>`+(S.sp?`<button data-s="photo" class="${S.s==='photo'?'on':''}" aria-label="내 사진 우표">${stampOf({s:'photo',sp:S.sp})}</button>`:'')+Object.keys(STAMPS).map(k=>`<button data-s="${k}" class="${S.s===k?'on':''}" aria-label="${STAMPS[k].n}">${stampSvg(k)}</button>`).join('')}
+$('#stamps').addEventListener('click',e=>{if(e.target.closest('[data-sup]')){$('#efile').click();return}const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();buildEnv($('#envPrev'),S);save();$('#linkBox').hidden=true;toast(S.s==='photo'?'내 사진 우표를 붙였어요':STAMPS[S.s].n+'를 붙였어요')});
 
 /* steps */
 function show(v){
