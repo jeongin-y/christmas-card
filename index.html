@@ -647,7 +647,7 @@ $('#mkLink').addEventListener('click',async()=>{
   if(busy)return;busy=true;const btn=$('#mkLink');btn.textContent='만드는 중…';
   const data=pack(S);let id=null;try{id=await sbSave(data)}catch(e){id=null}
   own=id||('card-'+await enc(data));try{location.hash=own}catch(e){}
-  const solo=!window.claude&&/github\.io$/.test(location.hostname);
+  const solo=!window.claude&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
   $('#code').value=(solo?location.origin+location.pathname:HOME)+'#'+own;
   $('#share').hidden=!(solo&&navigator.share);
   $('#linkBox').hidden=false;btn.textContent='카드 링크 만들기';busy=false;
