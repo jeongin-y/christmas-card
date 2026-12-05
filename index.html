@@ -143,6 +143,9 @@ footer{border-top:4px dashed #2b2b2b33}
 .edeco{position:absolute;inset:0;pointer-events:none}
 .edeco span{position:absolute;width:20%;aspect-ratio:1;display:block}
 .edeco span svg{width:100%;height:100%;display:block;filter:url(#crayon)}
+.env.ephoto{background-size:cover;background-position:center}
+.env.ephoto::before{background:#000;opacity:.12}.env.ephoto .flap{background:#fff;opacity:.32}
+.env.ephoto .envto{color:#fff;text-shadow:0 2px 0 #000a,0 0 10px #0009}
 .edeco .eph{width:24%;aspect-ratio:auto;background:#fff;border:3px solid var(--ink);padding:5% 5% 14%;box-shadow:2px 3px 0 #2b2b2b44}
 .edeco .eph img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .envp{width:min(100%,330px);margin:8px 0 6px;animation:none;cursor:default;box-shadow:5px 6px 0 var(--ink)}
@@ -225,7 +228,7 @@ footer{border-top:4px dashed #2b2b2b33}
       <div class="env envp" id="envPrev" aria-label="봉투 미리보기"><span class="flap"></span><span class="seal"><svg width="56" height="52" viewBox="-32 -30 64 60"><path d="M0 24C-34 2-32-26-13-25C-4-25 0-16 0-12C0-16 4-25 13-25C32-26 34 2 0 24Z" fill="#ffcc33" stroke="#2b2b2b" stroke-width="3.5" stroke-linejoin="round" filter="url(#crayon)"/></svg></span><span class="edeco"></span><span class="stamp"></span><span class="envto"></span></div>
       <p class="mini">봉투 색</p>
       <div class="ecolors" id="ecolors"></div>
-      <p class="mini">봉투에 붙일 그림 (4개까지) · 내 사진 1장</p>
+      <p class="mini">봉투 배경을 내 사진으로 바꾸거나, 그림을 붙여 보세요 (그림은 4개까지)</p>
       <div class="pal epal" id="epal"></div>
       <input type="file" id="efile" accept="image/*" hidden>
       <p class="mini">우표</p>
@@ -369,8 +372,8 @@ function buildEnv(el,d){
   el.querySelector('.stamp').innerHTML=stampSvg(d.s);
   el.querySelector('.envto').textContent='To. '+(d.t||DEF_TO);
   const box=el.querySelector('.edeco');box.replaceChildren();
-  let slot=0;
-  if(d.ep&&PHOTO.test(d.ep)){const sp=document.createElement('span');sp.className='eph';sp.style.left='5%';sp.style.top='7%';sp.style.rotate='-8deg';const im=document.createElement('img');im.alt='';im.src=d.ep;sp.append(im);box.append(sp);slot=1}
+  let slot=0;const ph=!!(d.ep&&PHOTO.test(d.ep));
+  el.classList.toggle('ephoto',ph);el.style.backgroundImage=ph?`url("${d.ep}")`:'';
   for(const k of d.es){if(slot>=ESLOT.length)break;const[l,t,r]=ESLOT[slot++];const sp=document.createElement('span');sp.style.left=l;sp.style.top=t;sp.style.rotate=r+'deg';sp.innerHTML=`<svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>`;box.append(sp)}
 }
 const stampSvg=k=>`<svg viewBox="-40 -46 80 92" aria-hidden="true">${STAMPS[k].g}</svg>`;
@@ -424,7 +427,7 @@ const pack=d=>({o:d.o,b:d.b,p:d.p,s:d.s,e:d.e,es:d.es,ep:d.ep||undefined,n:d.n,t
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 function unpack(o){
   o=o&&typeof o==='object'?o:{};
-  const d={o:o.o==='tree'?'tree':'snow',b:Object.hasOwn(BG,o.b)?o.b:'night',p:Object.hasOwn(PAPER,o.p)?o.p:'snow',s:Object.hasOwn(STAMPS,o.s)?o.s:'tree',e:Object.hasOwn(ENV,o.e)?o.e:'red',es:(Array.isArray(o.es)?o.es:[]).filter(k=>typeof k==='string'&&EDECO.includes(k)).slice(0,4),ep:typeof o.ep==='string'&&o.ep.length<60000&&PHOTO.test(o.ep)?o.ep:'',n:'',t:str(o.t,20),f:str(o.f,20),m:str(o.m,200),i:[]};
+  const d={o:o.o==='tree'?'tree':'snow',b:Object.hasOwn(BG,o.b)?o.b:'night',p:Object.hasOwn(PAPER,o.p)?o.p:'snow',s:Object.hasOwn(STAMPS,o.s)?o.s:'tree',e:Object.hasOwn(ENV,o.e)?o.e:'red',es:(Array.isArray(o.es)?o.es:[]).filter(k=>typeof k==='string'&&EDECO.includes(k)).slice(0,4),ep:typeof o.ep==='string'&&o.ep.length<120000&&PHOTO.test(o.ep)?o.ep:'',n:'',t:str(o.t,20),f:str(o.f,20),m:str(o.m,200),i:[]};
   let ph=0;
   for(const a of (Array.isArray(o.i)?o.i:[]).slice(0,40)){
     if(!Array.isArray(a)||!Object.hasOwn(STK,a[0]))continue;
@@ -505,6 +508,12 @@ $('#pal').addEventListener('click',e=>{
   }
   palette();draw();save();
 });
+async function squashCover(f,w=420,h=300){
+  const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(w/iw,h/ih);
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,(w-iw*sc)/2,(h-ih*sc)/2,iw*sc,ih*sc);URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg',.7);
+}
 async function squash(f,n=150){
   const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
   const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(img.naturalWidth,img.naturalHeight);
@@ -566,7 +575,7 @@ function papers(){$('#papers').innerHTML=Object.entries(PAPER).map(([k,c])=>`<bu
 $('#papers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.p=b.dataset.p;papers();save();const c=$('#wCard .flip');if(c)c.querySelector('.back').className='face back pp-'+S.p});
 function envUI(){
   $('#ecolors').innerHTML=Object.entries(ENV).map(([k,v])=>`<button data-e="${k}" class="${S.e===k?'on':''}" style="background:${v.c[0]}" aria-label="${v.n} 봉투"></button>`).join('');
-  $('#epal').innerHTML=`<button class="up${S.ep?' on':''}" data-eup="1"><b>${S.ep?'×':'+'}</b>${S.ep?'사진 빼기':'내 사진'}</button>`+EDECO.map(k=>`<button data-ek="${k}" class="${S.es.includes(k)?'on':''}"><svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>${STK[k].n}</button>`).join('');
+  $('#epal').innerHTML=`<button class="up${S.ep?' on':''}" data-eup="1"><b>${S.ep?'×':'+'}</b>${S.ep?'배경 빼기':'배경 사진'}</button>`+EDECO.map(k=>`<button data-ek="${k}" class="${S.es.includes(k)?'on':''}"><svg viewBox="-62 -62 124 124" aria-hidden="true">${STK[k].g}</svg>${STK[k].n}</button>`).join('');
   buildEnv($('#envPrev'),S);
 }
 $('#ecolors').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.e=b.dataset.e;envUI();save();$('#linkBox').hidden=true});
@@ -576,7 +585,7 @@ $('#epal').addEventListener('click',e=>{
   const k=b.dataset.ek;if(S.es.includes(k))S.es=S.es.filter(x=>x!==k);else{if(S.es.length>=4){toast('봉투 그림은 4개까지 붙일 수 있어요');return}S.es=[...S.es,k]}
   envUI();save();$('#linkBox').hidden=true;
 });
-$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.ep=await squash(f);envUI();save();$('#linkBox').hidden=true;toast('봉투에 사진을 붙였어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
+$('#efile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.ep=await squashCover(f);envUI();save();$('#linkBox').hidden=true;toast('봉투 배경을 사진으로 바꿨어요')}catch(err){toast('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요')}});
 function stamps(){$('#stamps').innerHTML=Object.keys(STAMPS).map(k=>`<button data-s="${k}" class="${S.s===k?'on':''}" aria-label="${STAMPS[k].n}">${stampSvg(k)}</button>`).join('')}
 $('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;stamps();buildEnv($('#envPrev'),S);save();$('#linkBox').hidden=true;toast(STAMPS[S.s].n+'를 붙였어요')});
 
